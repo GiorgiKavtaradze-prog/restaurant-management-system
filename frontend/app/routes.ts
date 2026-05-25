@@ -1,0 +1,27 @@
+import {
+  type RouteConfig,
+  index,
+  layout,
+  route,
+} from "@react-router/dev/routes";
+
+export default [
+  index("routes/home.tsx"),
+  layout("routes/auth/layout.tsx", [
+    route("signin", "routes/auth/SignInPage.tsx"),
+    route("signup", "routes/auth/SignUpPage.tsx"),
+  ]),
+  layout("routes/protected/layout.tsx", [
+    // admin
+    route("/admin/dashboard", "routes/protected/admin/Dashboard.tsx"),
+    route(
+      "/admin/menu/items-categories/:id",
+      "routes/protected/admin/Categories&CreateItem.tsx",
+    ),
+    route("/admin/menu", "routes/protected/admin/AllItems.tsx"),
+    route("/admin/users", "routes/protected/admin/Users.tsx"),
+    route("/admin/reservations", "routes/protected/ReservationsPage.tsx"),
+    // pos
+    route("/pos/tables", "routes/protected/pos/Tables.tsx"),
+  ]),
+] satisfies RouteConfig;
