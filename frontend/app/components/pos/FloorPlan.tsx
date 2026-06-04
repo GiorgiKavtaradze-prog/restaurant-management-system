@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { customFetch, updateTableStatus } from "@/lib/api";
+import { customFetch, deleteTable, updateTableStatus } from "@/lib/api";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import toast from "react-hot-toast";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -12,6 +12,8 @@ import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Trash } from "lucide-react";
 import CreateEdit from "@/components/tables/CreateEdit";
+import { posCart } from "@/store";
+import { useSnapshot } from "valtio";
 
 const FloorPlan = ({
   showHeader = true,
@@ -22,7 +24,7 @@ const FloorPlan = ({
 }) => {
   const [activeSection, setActiveSection] = useState("Outdoor");
   const { pathname } = useLocation();
-  // const tableState = useSnapshot(posOrder.state).table;
+  const tableState = useSnapshot(posCart.state).table;
   const { data } = authClient.useSession();
   const canEdit = data?.user.role === "ADMIN" || "MANAGER";
 
@@ -48,13 +50,53 @@ const FloorPlan = ({
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: deleteTable,
+    onSuccess: () => {
+      refetch();
+      toast.success("Table deleted successfully!");
+    },
+    onError: (error: any) => {
+      console.error("Error deleting table:", error);
+      const errorMessage =
+        error?.response?.data?.error || "Failed to delete table";
+      toast.error(errorMessage);
+    },
+  });
+
   const handleTableClick = (table: TablesProps) => {
-    if (pathname === "new-order") {
+    if (pathname === "/pos/new-order") {
+      if (table.id === tableState?.id) {
+        toast.error("This table is already selected for the current order!");
+        return;
+      }
+      // handle unavailable table
+      if (table.status !== "AVAILABLE") {
+        toast.error("This table is not available!");
+        return;
+      }
+      posCart.actions.setTable(table);
+      toast.success(`Table ${table.name} selected for the order!`);
     } else {
       if (statusMutation.isPending) return;
       const newStatus = table.status === "AVAILABLE" ? "OCCUPIED" : "AVAILABLE";
       statusMutation.mutate({ id: table.id, status: newStatus });
     }
+  };
+
+  // handle table deletion - only for admin and manager
+  const handleDeleteTable = (table: TablesProps) => {
+    if (statusMutation.isPending) return;
+    if (table.id === tableState?.id) {
+      toast.error("This table is already selected for the current order!");
+      return;
+    }
+    if (table.status !== "AVAILABLE") {
+      toast.error("This table is not available!");
+      return;
+    }
+
+    deleteMutation.mutate({ id: table.id });
   };
   return (
     <div className={cn("", className)}>
@@ -118,6 +160,8 @@ const FloorPlan = ({
                       statusMutation.isPending &&
                         statusMutation.variables?.id === table.id &&
                         "opacity-50 pointer-events-none",
+                      deleteMutation.isPending &&
+                        "opacity-50 pointer-events-none",
                     )}
                   >
                     {canEdit && (
@@ -129,8 +173,10 @@ const FloorPlan = ({
                           (statusMutation.isPending &&
                             statusMutation.variables?.id === table.id) ||
                           table.status === "OCCUPIED" ||
-                          table.status === "RESERVED"
+                          table.status === "RESERVED" ||
+                          deleteMutation.isPending
                         }
+                        onClick={() => handleDeleteTable(table)}
                       >
                         <Trash className="size-4 ml-1.5" />
                       </Button>
@@ -143,7 +189,8 @@ const FloorPlan = ({
                           (statusMutation.isPending &&
                             statusMutation.variables?.id === table.id) ||
                           table.status === "OCCUPIED" ||
-                          table.status === "RESERVED"
+                          table.status === "RESERVED" ||
+                          deleteMutation.isPending
                         }
                       />
                     )}

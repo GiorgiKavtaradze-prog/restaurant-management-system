@@ -20,6 +20,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/provider/theme-provider";
 import ToastProvider from "@/components/provider/ToastProvider";
 import { EdgeStoreProvider } from "@/lib/useEdgestore";
+import SocketProvider from "@/components/provider/SocketProvider";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -89,9 +90,12 @@ export default function App() {
   const queryClient = new QueryClient();
   return (
     <QueryClientProvider client={queryClient}>
-      <EdgeStoreProvider basePath="http://localhost:5000/edgestore">
-        <Outlet />
-      </EdgeStoreProvider>
+      {/* make sure socket provider is iniside react query provider */}
+      <SocketProvider>
+        <EdgeStoreProvider basePath="http://localhost:5000/edgestore">
+          <Outlet />
+        </EdgeStoreProvider>
+      </SocketProvider>
     </QueryClientProvider>
   );
 }

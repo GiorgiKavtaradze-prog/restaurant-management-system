@@ -20,8 +20,11 @@ export default [
     ),
     route("/admin/menu", "routes/protected/admin/AllItems.tsx"),
     route("/admin/users", "routes/protected/admin/Users.tsx"),
-    route("/admin/reservations", "routes/protected/ReservationsPage.tsx"),
+    route("/admin/reservations", "routes/protected/pos/ReservationsPage.tsx"),
+    route("/admin/activities-log", "routes/protected/admin/ActivitiesLogs.tsx"),
     // pos
     route("/pos/tables", "routes/protected/pos/Tables.tsx"),
+    route("/pos/new-order", "routes/protected/pos/new-order.tsx"),
+    route("/orders/history", "routes/protected/pos/OrderHistory.tsx"),
   ]),
 ] satisfies RouteConfig;

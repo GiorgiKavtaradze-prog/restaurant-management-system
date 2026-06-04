@@ -173,3 +173,60 @@ export const createTable = (args: {
     body: JSON.stringify(args),
   });
 };
+
+// ==========================================
+// ORDERS
+// ==========================================
+export const submitOrder = (data: {
+  items: Array<{ id: string; quantity: number }>;
+  orderType: string;
+  tableId?: string | null;
+}) => {
+  // we don't have orders yet
+  return customFetch(`/orders`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+};
+
+export const deleteTable = ({ id }: { id: string }) => {
+  return customFetch(`/tables/${id}/delete`, {
+    method: "DELETE",
+  });
+};
+
+export const getOrders = ({
+  args,
+}: {
+  args: {
+    userId?: string;
+    page: number;
+  };
+}) => {
+  // 1. Build the query string
+  const params = new URLSearchParams();
+
+  if (args.userId) {
+    params.append("userId", args.userId);
+  }
+  params.append("page", args.page.toString());
+
+  // 2. Attach the query string to the URL and remove the 'body'
+  return customFetch<PaginatedResponseProps<Order>>(
+    `/orders?${params.toString()}`,
+    {
+      method: "GET",
+    },
+  );
+};
+
+export const updateOrderDetails = (args: {
+  id: string;
+  field: string;
+  value: string;
+}) => {
+  return customFetch(`/orders/${args.id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ field: args.field, value: args.value }),
+  });
+};

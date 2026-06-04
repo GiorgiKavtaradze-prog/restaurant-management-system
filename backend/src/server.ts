@@ -10,6 +10,7 @@ import cookieParser from "cookie-parser";
 import bodyParser from "body-parser";
 import morgan from "morgan";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
+import { createServer } from "http";
 
 import { auth } from "./lib/auth";
 import categoryRouter from "./routes/category";
@@ -18,10 +19,20 @@ import menuItemRouter from "./routes/menu";
 import tableRouter from "./routes/table";
 import reservationRouter from "./routes/reservation";
 import { edgestoreHandler } from "./lib/edgestore";
+import orderRouter from "./routes/order";
+import { getIO, initSocket } from "./lib/socket";
 
 dotenv.config();
 const app: Application = express();
 const PORT = process.env.PORT || 5000;
+// Create HTTP Server
+const httpServer = createServer(app);
+
+//  Initialize Socket.IO globally 👈
+initSocket(httpServer);
+
+// Make 'io' accessible in Express req.app.get("io") for backwards compatibility
+app.set("io", getIO());
 
 // Middleware => security, parsing, etc.
 app.use(
@@ -59,6 +70,7 @@ app.use("/api/activities-log", activitiesLogRouter);
 app.use("/api/menu", menuItemRouter);
 app.use("/api/tables", tableRouter);
 app.use("/api/reservations", reservationRouter);
+app.use("/api/orders", orderRouter);
 
 app.get("/", (req: Request, res: Response) => {
   res.send("Hello from the backend!");
@@ -83,6 +95,6 @@ app.use((err: any, req: Request, res: Response, next: any) => {
 });
 
 // Start the server
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+httpServer.listen(PORT, () => {
+  console.log(`⚡Server is running on http://localhost:${PORT}`);
 });

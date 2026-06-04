@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { activitiesLog } from "../lib/activities-log";
+import { getIO } from "../lib/socket";
 
 // create a new table
 export const create = async (req: Request, res: Response) => {
@@ -31,7 +32,7 @@ export const create = async (req: Request, res: Response) => {
         shape,
       },
     });
-
+    getIO().emit("table-updated");
     await activitiesLog({
       userId: (req as any).user?.id,
       action: "CREATE_TABLE",
@@ -78,7 +79,7 @@ export const update = async (req: Request, res: Response) => {
         status,
       },
     });
-
+    getIO().emit("table-updated");
     await activitiesLog({
       userId: (req as any).user?.id,
       action: "UPDATE_TABLE",
@@ -109,6 +110,7 @@ export const updateTableStatus = async (req: Request, res: Response) => {
       where: { id: id as string },
       data: { status },
     });
+    getIO().emit("table-updated");
     await activitiesLog({
       userId: (req as any).user?.id,
       action: "UPDATE_TABLE",
@@ -129,12 +131,25 @@ export const remove = async (req: Request, res: Response) => {
   try {
     const { id } = req.params as { id: string };
 
+    const reservations = await prisma.reservation.findMany({
+      where: {
+        tableId: id,
+        status: { in: ["PENDING", "CONFIRMED"] },
+      },
+    });
+
+    if (reservations.length > 0) {
+      return res
+        .status(400)
+        .json({ error: "Cannot delete table with active reservations" });
+    }
+
     const table = await prisma.table.delete({
       where: {
         id: id,
       },
     });
-
+    getIO().emit("table-updated");
     await activitiesLog({
       userId: (req as any).user?.id,
       action: "DELETE_TABLE",

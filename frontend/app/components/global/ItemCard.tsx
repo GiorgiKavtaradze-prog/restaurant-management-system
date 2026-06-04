@@ -1,6 +1,7 @@
 import { customFetch } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { useEdgeStore } from "@/lib/useEdgestore";
+import { homeCart, posCart } from "@/store";
 import type { itemsProps } from "@/type";
 import { useMutation } from "@tanstack/react-query";
 import { Edit, Plus, Trash2 } from "lucide-react";
@@ -34,6 +35,16 @@ const ItemCard = ({ item }: { item: itemsProps }) => {
       toast.error("Failed to delete.");
     },
   });
+
+  // cart functionality
+  const handleAdd = () => {
+    if (pathname.includes("new-order")) {
+      posCart.actions.addItem(item);
+    } else {
+      homeCart.actions.addItem(item);
+    }
+    toast.success(`${item.name} added to cart`);
+  };
 
   return (
     <>
@@ -75,8 +86,8 @@ const ItemCard = ({ item }: { item: itemsProps }) => {
             )}
             {canAddToCart && (
               <button
-                // onClick={handleAdd}
-                // disabled={deleteMutation.isPending}
+                onClick={handleAdd}
+                disabled={deleteMutation.isPending}
                 className="bg-primary hover:bg-primary/90 disabled:bg-primary/50 text-white p-3 rounded-full shadow-xl transition-transform active:scale-95"
               >
                 <Plus size={18} />

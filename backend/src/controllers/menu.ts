@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "../lib/auth";
 import { activitiesLog } from "../lib/activities-log";
+import { getIO } from "../lib/socket";
 
 // create
 export const createMenu = async (req: Request, res: Response) => {
@@ -42,7 +43,7 @@ export const createMenu = async (req: Request, res: Response) => {
         discount,
       },
     });
-
+    getIO().emit("menus");
     await activitiesLog({
       userId: (req as any).user?.id,
       action: "CREATE_MENU_ITEM",
@@ -83,7 +84,7 @@ export const updateMenuItem = async (req: Request, res: Response) => {
         discount,
       },
     });
-
+    getIO().emit("menus");
     await activitiesLog({
       userId: (req as any).user?.id,
       action: "UPDATE_MENU_ITEM",
@@ -131,7 +132,7 @@ export const deleteMenuItem = async (req: Request, res: Response) => {
         id,
       },
     });
-
+    getIO().emit("menus");
     await activitiesLog({
       userId: (req as any).user?.id,
       action: "DELETE_MENU_ITEM",

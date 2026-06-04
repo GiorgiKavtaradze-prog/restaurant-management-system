@@ -1,6 +1,6 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import type { Route } from "../+types/home";
 import Reservations from "@/components/profile/Reservations";
+import type { Route } from "./+types/ReservationsPage";
 
 export function meta({}: Route.MetaArgs) {
   return [

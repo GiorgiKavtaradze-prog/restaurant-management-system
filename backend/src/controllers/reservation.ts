@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { activitiesLog } from "../lib/activities-log";
+import { getIO } from "../lib/socket";
 
 export const createReservation = async (req: Request, res: Response) => {
   try {
@@ -46,7 +47,10 @@ export const createReservation = async (req: Request, res: Response) => {
       },
       include: { table: true },
     });
-
+    getIO().emit("new-reservation", {
+      name: reservation.customerName,
+      time: reservation.date,
+    });
     res.status(201).json(reservation);
   } catch (error) {
     console.error("Error creating reservation:", error);
@@ -136,6 +140,11 @@ export const updateReservationStatus = async (req: Request, res: Response) => {
         // TODO: SEND EMAIL NOTIFICATION TO USER ABOUT CHECK-IN
       }
       return reservation;
+    });
+    getIO().emit("status-reservation", {
+      status,
+      name: updated.customerName,
+      time: updated.date,
     });
     await activitiesLog({
       userId: (req as any).user?.id,
