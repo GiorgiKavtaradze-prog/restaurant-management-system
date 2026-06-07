@@ -1,7 +1,7 @@
 import express from "express";
 import {
   createPosOrder,
-  //   createOnlineOrderCheckout,
+  createOnlineOrderCheckout,
   getOrders,
   updateOrder,
 } from "../controllers/order";
@@ -33,6 +33,14 @@ orderRouter.patch(
   requirePermission("update", "order"),
   checkRole(["ADMIN", "MANAGER"]),
   updateOrder,
+);
+
+orderRouter.post(
+  "/checkout",
+  requireAuth,
+  requirePermission("create", "order"),
+  checkRole(["ADMIN", "MANAGER", "STAFF"]),
+  createOnlineOrderCheckout,
 );
 
 export default orderRouter;

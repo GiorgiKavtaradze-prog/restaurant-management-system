@@ -154,6 +154,24 @@ export default function SocketProvider({
     socket.on("menu-updated", () => {
       queryClient.invalidateQueries({ queryKey: ["menus"] });
     });
+
+    // real-time ai status updates =>ai-action-updated
+    socket.on("ai-action-updated", (data) => {
+      const action = data.action;
+      toast.custom(
+        (t) => (
+          <div className="bg-white dark:bg-card border border-border shadow-lg rounded-2xl p-4 flex items-start gap-4">
+            <div className="bg-emerald-100 text-emerald-600 p-2 rounded-full shrink-0">
+              <BrainCircuit className="w-6 h-6" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-bold text-foreground">{action}</h3>
+            </div>
+          </div>
+        ),
+        { duration: 6000, position: "top-center" },
+      );
+    });
   }, [queryClient]);
 
   return <>{children}</>;

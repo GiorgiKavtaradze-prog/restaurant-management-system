@@ -2,6 +2,8 @@ import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { activitiesLog } from "../lib/activities-log";
 import { getIO } from "../lib/socket";
+import { auth, stripeClient } from "../lib/auth";
+import { fromNodeHeaders } from "better-auth/node";
 
 export interface itemsProps {
   id: string;
@@ -198,5 +200,71 @@ export const updateOrder = async (req: Request, res: Response) => {
   } catch (error) {
     console.error("Error updating order:", error);
     res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const createOnlineOrderCheckout = async (
+  req: Request,
+  res: Response,
+) => {
+  try {
+    const items = req.body.items as itemsProps[];
+    const orderType = req.body.orderType as "DINE_IN" | "TAKEAWAY";
+
+    // 1. Get the BetterAuth Session
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(req.headers),
+    });
+
+    // 2. Fetch real prices from the DB to prevent frontend spoofing
+    const menuItemIds = items.map((item) => item.id);
+    const dbMenuItems = await prisma.menuItem.findMany({
+      where: { id: { in: menuItemIds } },
+    });
+
+    // 3. Format Line Items for Stripe
+    const lineItems = items.map((cartItem) => {
+      const dbItem = dbMenuItems.find((m) => m.id === cartItem.id);
+      if (!dbItem) throw new Error("Item not found");
+
+      return {
+        price_data: {
+          currency: "usd", // Or "kes" if your Stripe account supports it
+          product_data: {
+            name: dbItem.name,
+            images: dbItem.image ? [dbItem.image] : [],
+          },
+          unit_amount: Math.round(dbItem.price * 100), // Stripe expects cents (e.g. $10.00 = 1000)
+        },
+        quantity: cartItem.quantity,
+      };
+    });
+
+    // 4. Create the Stripe Checkout Session
+    const stripeSession = await stripeClient.checkout.sessions.create({
+      payment_method_types: ["card"],
+      mode: "payment",
+      // If the user is logged in, attach their Stripe Customer ID from BetterAuth!
+      customer: session?.user?.stripeCustomerId || undefined,
+      customer_email: !session?.user?.stripeCustomerId
+        ? session?.user?.email
+        : undefined,
+      line_items: lineItems,
+      // Metadata allows us to pass data to the webhook later
+      metadata: {
+        userId: session?.user?.id || "guest",
+        orderType: orderType,
+        // Stringify the cart items so the webhook knows what they ordered!
+        cartItems: JSON.stringify(
+          items.map((i) => ({ id: i.id, quantity: i.quantity })),
+        ),
+      },
+      success_url: `${process.env.CLIENT_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${process.env.CLIENT_URL}/checkout/cancel`,
+    });
+
+    res.status(200).json({ url: stripeSession.url });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
   }
 };

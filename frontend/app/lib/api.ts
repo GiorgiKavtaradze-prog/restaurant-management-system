@@ -230,3 +230,18 @@ export const updateOrderDetails = (args: {
     body: JSON.stringify({ field: args.field, value: args.value }),
   });
 };
+
+// ==========================================
+// reservations
+// ==========================================
+export const createReservation = (args: {
+  customerName: string;
+  date: string;
+  guests: number;
+  tableId: string;
+}) => {
+  return customFetch(`/reservations/create`, {
+    method: "POST",
+    body: JSON.stringify(args),
+  });
+};

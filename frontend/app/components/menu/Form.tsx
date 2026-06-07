@@ -15,6 +15,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { createMenuItem, customFetch, updateMenuItem } from "@/lib/api";
 import { useNavigate, useParams } from "react-router";
 import Loader from "@/components/global/Loader";
+import { useEffect } from "react";
 
 const Form = ({
   categories,
@@ -93,6 +94,19 @@ const Form = ({
       createMutation.mutate({ id: "", data });
     }
   }
+
+  useEffect(() => {
+    if (item) {
+      if (item.recipe) {
+        setRecipe(item.recipe);
+      }
+      if (item.aiSuggestion) {
+        setAiSuggestion(item.aiSuggestion);
+      }
+      setItemId(item.id);
+    }
+  }, [item, setRecipe, setItemId]);
+
   // console.log("form errors:", form.formState.errors);
   if (!categories && isEditMode && isLoading) {
     return <Loader title="Loading Item Details..." className="min-h-[50vh]" />;

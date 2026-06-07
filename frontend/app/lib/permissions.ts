@@ -23,7 +23,7 @@ const statements = {
   ...defaultStatements,
   order: ["create", "read", "update", "delete", "cancel"],
   category: ["create", "read", "update", "delete"],
-  menu: ["create", "read", "update", "delete"],
+  menu: ["create", "read", "update", "delete", "generate"],
   table: ["create", "read", "update", "delete"],
   reservation: ["create", "read", "update", "delete"],
   kds: ["view", "update_status"], // Kitchen Display System
@@ -38,7 +38,7 @@ export const ADMIN = ac.newRole({
   ...adminAc, // Inherit default admin abilities (like managing users)
   order: ["create", "read", "update", "delete", "cancel"],
   category: ["create", "read", "update", "delete"],
-  menu: ["create", "read", "update", "delete"],
+  menu: ["create", "read", "update", "delete", "generate"],
   table: ["create", "read", "update", "delete"],
   reservation: ["create", "read", "update", "delete"],
   kds: ["view", "update_status"],
@@ -52,7 +52,7 @@ export const MANAGER = ac.newRole({
   ...userAc,
   order: ["create", "read", "update", "delete", "cancel"],
   category: ["create", "read", "update", "delete"],
-  menu: ["create", "read", "update", "delete"],
+  menu: ["create", "read", "update", "delete", "generate"],
   table: ["create", "read", "update", "delete"],
   reservation: ["create", "read", "update", "delete"],
   kds: ["view", "update_status"],

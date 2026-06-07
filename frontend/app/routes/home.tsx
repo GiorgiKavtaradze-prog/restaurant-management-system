@@ -1,11 +1,6 @@
+import Items from "@/components/global/Items";
 import type { Route } from "./+types/home";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import Hero from "@/components/home/Hero";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -16,16 +11,17 @@ export function meta({}: Route.MetaArgs) {
 
 export default function Home() {
   return (
-    <Card className="max-w-sm">
-      <CardHeader>
-        <CardTitle>Project Overview</CardTitle>
-        <CardDescription>
-          Track progress and recent activity for your React Router app.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        Your design system is ready. Start building your next component.
-      </CardContent>
-    </Card>
+    <div className="space-y-2 p-3">
+      <Hero />
+      <div
+        className="border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900"
+        id="items"
+      >
+        <h1 className="font-bold text-xl text-primary mb-4 ml-5 mt-3">
+          Choose Any Meal From Here
+        </h1>
+        <Items />
+      </div>
+    </div>
   );
 }

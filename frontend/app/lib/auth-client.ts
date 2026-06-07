@@ -1,5 +1,6 @@
 import { createAuthClient } from "better-auth/react";
 import { adminClient } from "better-auth/client/plugins";
+import { stripeClient } from "@better-auth/stripe/client";
 import { ac, ADMIN, CUSTOMER, KITCHEN, MANAGER, STAFF } from "./permissions";
 
 export const authClient = createAuthClient({
@@ -15,6 +16,6 @@ export const authClient = createAuthClient({
         CUSTOMER,
       },
     }),
-    //   stripeClient
+    stripeClient(),
   ],
 });

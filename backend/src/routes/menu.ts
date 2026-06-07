@@ -5,8 +5,8 @@ import {
   updateMenuItem,
   createMenu,
   getMenuItemById,
-  //   generateRecipe,
-  //   smartMenu,
+  generateMenuItem,
+  smartMenu,
 } from "../controllers/menu";
 import { checkRole } from "../middleware/checkRole";
 
@@ -44,5 +44,21 @@ menuItemRouter.delete(
 );
 
 menuItemRouter.get("/:id", requireAuth, getMenuItemById);
+
+menuItemRouter.post(
+  "/smart-menu",
+  requireAuth,
+  checkRole(["ADMIN", "MANAGER"]),
+  requirePermission("generate", "menu"),
+  smartMenu,
+);
+
+menuItemRouter.post(
+  "/generate-menu-item",
+  requireAuth,
+  checkRole(["ADMIN", "MANAGER"]),
+  requirePermission("generate", "menu"),
+  generateMenuItem,
+);
 
 export default menuItemRouter;

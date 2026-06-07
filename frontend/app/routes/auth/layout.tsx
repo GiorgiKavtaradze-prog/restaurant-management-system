@@ -22,7 +22,7 @@ const AuthLayout = () => {
 
   const navigateTo =
     session?.user.role === "ADMIN" || session?.user.role === "MANAGER"
-      ? "/admin/dashboard"
+      ? "/dashboard"
       : session?.user.role === "STAFF" || session?.user.role === "KITCHEN"
         ? "/pos/new-order"
         : "/";

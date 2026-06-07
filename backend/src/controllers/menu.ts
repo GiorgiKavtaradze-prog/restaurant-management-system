@@ -4,6 +4,7 @@ import { fromNodeHeaders } from "better-auth/node";
 import { auth } from "../lib/auth";
 import { activitiesLog } from "../lib/activities-log";
 import { getIO } from "../lib/socket";
+import { inngest } from "../inngest";
 
 // create
 export const createMenu = async (req: Request, res: Response) => {
@@ -43,7 +44,7 @@ export const createMenu = async (req: Request, res: Response) => {
         discount,
       },
     });
-    getIO().emit("menus");
+    getIO().emit("menu-updated");
     await activitiesLog({
       userId: (req as any).user?.id,
       action: "CREATE_MENU_ITEM",
@@ -84,7 +85,7 @@ export const updateMenuItem = async (req: Request, res: Response) => {
         discount,
       },
     });
-    getIO().emit("menus");
+    getIO().emit("menu-updated");
     await activitiesLog({
       userId: (req as any).user?.id,
       action: "UPDATE_MENU_ITEM",
@@ -132,7 +133,7 @@ export const deleteMenuItem = async (req: Request, res: Response) => {
         id,
       },
     });
-    getIO().emit("menus");
+    getIO().emit("menu-updated");
     await activitiesLog({
       userId: (req as any).user?.id,
       action: "DELETE_MENU_ITEM",
@@ -212,5 +213,49 @@ export const getMenuItems = async (req: Request, res: Response) => {
   } catch (error) {
     console.log("Error getting menu items:", error);
     res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+// smart menu generation using AI
+export const smartMenu = async (req: Request, res: Response) => {
+  try {
+    // This tells Inngest to instantly put the job in the background queue
+    await inngest.send({
+      name: "admin/generate.feedback", // This is the name of the function we want to trigger
+      data: {
+        itemId: req.body.itemId, // We can pass any data we want here, it will be available in the function
+      },
+    });
+    await activitiesLog({
+      userId: (req as any).user?.id,
+      action: "GENERATE_FEEDBACK",
+      details: `AI feedback generation started in the background!`,
+    });
+    res
+      .status(200)
+      .json({ message: "AI Feedback generation started in the background!" });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to trigger AI" });
+  }
+};
+
+// generate menu item using AI
+export const generateMenuItem = async (req: Request, res: Response) => {
+  try {
+    // This tells Inngest to instantly put the job in the background queue
+    await inngest.send({
+      name: "admin/generate.menu-item", // This is the name of the function we want to trigger
+      data: {}, // You can pass specific item IDs here if you want to generate recipes for specific items later!
+    });
+    await activitiesLog({
+      userId: (req as any).user?.id,
+      action: "GENERATE_MENU_ITEM",
+      details: `AI menu item generation started in the background!`,
+    });
+    res
+      .status(200)
+      .json({ message: "AI Menu Item generation started in the background!" });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to trigger AI" });
   }
 };

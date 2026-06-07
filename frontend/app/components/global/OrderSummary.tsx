@@ -16,7 +16,7 @@ import { useMemo, useRef, useState } from "react";
 import type { itemsProps } from "@/type";
 import toast from "react-hot-toast";
 import { useMutation } from "@tanstack/react-query";
-import { submitOrder } from "@/lib/api";
+import { customFetch, submitOrder } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import FloorPlan from "@/components/pos/FloorPlan";
@@ -132,7 +132,29 @@ const OrderSummary = () => {
     orderMutation.mutate(payload);
   };
 
-  const handleStripeCheckout = () => {};
+  const handleStripeCheckout = async () => {
+    if (items.length === 0) return toast.error("Cart is empty");
+    setIsLoading(true);
+
+    try {
+      // 1. Call your Express backend
+      const response = await customFetch<{ url: string }>("/orders/checkout", {
+        method: "POST",
+        body: JSON.stringify({
+          items: items.map((i) => ({ id: i.id, quantity: i.quantity })),
+          orderType: type === "dine-in" ? "TAKEAWAY" : type.toUpperCase(), // Default online orders to Takeaway/Delivery
+        }),
+      });
+
+      // 2. Redirect the user to Stripe's securely hosted checkout page!
+      if (response.url) {
+        window.location.href = response.url;
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Failed to initiate checkout");
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="w-full mt-2 flex flex-col h-full">

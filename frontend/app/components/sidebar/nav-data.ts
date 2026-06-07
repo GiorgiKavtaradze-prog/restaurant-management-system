@@ -29,13 +29,13 @@ export const data: {
   adminNav: [
     {
       title: "Dashboard",
-      url: "/admin/dashboard",
+      url: "/dashboard",
       icon: LayoutDashboard,
       allowedRoles: ["ADMIN", "MANAGER"],
       items: [
         {
           title: "Overview",
-          url: "/admin/dashboard",
+          url: "/dashboard",
           allowedRoles: ["ADMIN", "MANAGER"],
         },
         {

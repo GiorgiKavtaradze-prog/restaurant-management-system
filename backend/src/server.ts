@@ -11,6 +11,7 @@ import bodyParser from "body-parser";
 import morgan from "morgan";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import { createServer } from "http";
+import { serve } from "inngest/express";
 
 import { auth } from "./lib/auth";
 import categoryRouter from "./routes/category";
@@ -21,6 +22,12 @@ import reservationRouter from "./routes/reservation";
 import { edgestoreHandler } from "./lib/edgestore";
 import orderRouter from "./routes/order";
 import { getIO, initSocket } from "./lib/socket";
+import { inngest } from "./inngest";
+import {
+  aiMenuFeedbackAnalyzer,
+  aiMenuItemGenerator,
+} from "./inngest/function";
+import dashboardRouter from "./routes/dashboard";
 
 dotenv.config();
 const app: Application = express();
@@ -65,12 +72,20 @@ if (process.env.NODE_ENV === "development") {
 app.get("/edgestore/*splat", edgestoreHandler);
 app.post("/edgestore/*splat", edgestoreHandler);
 
+app.use("/api/dashboard", dashboardRouter);
 app.use("/api/category", categoryRouter);
 app.use("/api/activities-log", activitiesLogRouter);
 app.use("/api/menu", menuItemRouter);
 app.use("/api/tables", tableRouter);
 app.use("/api/reservations", reservationRouter);
 app.use("/api/orders", orderRouter);
+app.use(
+  "/api/inngest",
+  serve({
+    client: inngest,
+    functions: [aiMenuFeedbackAnalyzer, aiMenuItemGenerator],
+  }),
+);
 
 app.get("/", (req: Request, res: Response) => {
   res.send("Hello from the backend!");

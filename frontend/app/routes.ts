@@ -11,9 +11,15 @@ export default [
     route("signin", "routes/auth/SignInPage.tsx"),
     route("signup", "routes/auth/SignUpPage.tsx"),
   ]),
+  layout("routes/customer/layout.tsx", [
+    route("/checkout/success", "routes/customer/Success.tsx"),
+    route("/checkout/cancelled", "routes/customer/Cancelled.tsx"),
+    route("/reservation", "routes/customer/Reservation.tsx"),
+    route("/profile/:id", "routes/customer/Profile.tsx"),
+  ]),
   layout("routes/protected/layout.tsx", [
     // admin
-    route("/admin/dashboard", "routes/protected/admin/Dashboard.tsx"),
+    route("/dashboard", "routes/protected/admin/Dashboard.tsx"),
     route(
       "/admin/menu/items-categories/:id",
       "routes/protected/admin/Categories&CreateItem.tsx",
