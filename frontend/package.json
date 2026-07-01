@@ -1,6 +1,7 @@
 {
   "name": "frontend",
   "private": true,
+  "author": "GiorgiKavtaradze-prog",
   "type": "module",
   "scripts": {
     "build": "react-router build",

@@ -1,15 +1,3 @@
-# 🍽️ DineFlow — Restaurant Management System
-
-> Full-stack, AI-powered, real-time Restaurant Management System built with the MERN stack, TypeScript, and production-grade tooling.
-
-Built by [TheScriptForger](https://youtube.com/@ScriptForger) · [Watch the full tutorial](https://youtube.com/@ScriptForger)
-
----
-
-## ⚠️ Free Version Notice
-
-This is the **free version** of the source code, shared alongside the YouTube tutorial. It includes the full core system as shown in the video.
-
 | Feature                       | Free version | Patreon version |
 | ----------------------------- | ------------ | --------------- |
 | Full core system              | ✅           | ✅              |
@@ -26,7 +14,6 @@ The following features are **exclusive to Patreon members**:
 - 🔔 Browser push notifications (PushForge)
 - 📧 Full email system with professional templates (Nodemailer)
 - 🤖 AI Briefings — Executive Briefing & Demand Forecast dashboard
-- 📂 Get the full version → [Patreon](https://patreon.com/bensonraro)
 
 ---
 
@@ -103,7 +90,7 @@ Make sure you have the following installed:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/BensonRaro/realtime-restaurant-management-system-pos-booking.git
+git clone https://github.com/GiorgiKavtaradze-prog/realtime-restaurant-management-system-pos-booking.git
 cd realtime-restaurant-management-system-pos-booking
 ```
 
@@ -255,17 +242,13 @@ Seed an initial admin user manually in Prisma Studio or via a seed script, then 
 
 ---
 
-## 🤝 Support the channel
+## 🤝 Contact
 
-If this project helped you, consider supporting on Patreon for exclusive source code features and early access to future projects.
+If this project helped you, connect with me on GitHub or by email.
 
-👉 [patreon.com/bensonraro](https://patreon.com/bensonraro)
+📧 [giorgi.kavtaradze2000@mail.ru](mailto:giorgi.kavtaradze2000@mail.ru)
 
-Subscribe on YouTube for weekly full stack tutorials:
-👉 [youtube.com/@ScriptForger](https://youtube.com/@ScriptForger)
-
-Follow on X for daily dev tips:
-👉 [x.com/TheScriptForger](https://x.com/ScriptForger)
+💻 GitHub: [GiorgiKavtaradze-prog](https://github.com/GiorgiKavtaradze-prog)
 
 ---
 

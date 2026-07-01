@@ -1,26 +1,26 @@
-import {
-  isRouteErrorResponse,
-  Links,
-  Meta,
-  Outlet,
-  Scripts,
-  ScrollRestoration,
-} from "react-router";
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-  QueryClient,
-  QueryClientProvider,
-} from "@tanstack/react-query";
+import { 
+  isRouteErrorResponse, 
+  Links, 
+  Meta, 
+  Outlet, 
+  Scripts, 
+  ScrollRestoration, 
+} from "react-router"; 
+import { 
+  useQuery, 
+  useMutation, 
+  useQueryClient, 
+  QueryClient, 
+  QueryClientProvider, 
+} from "@tanstack/react-query"; 
 
-import type { Route } from "./+types/root";
-import "./app.css";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { ThemeProvider } from "@/components/provider/theme-provider";
-import ToastProvider from "@/components/provider/ToastProvider";
-import { EdgeStoreProvider } from "@/lib/useEdgestore";
-import SocketProvider from "@/components/provider/SocketProvider";
+import type { Route } from "./+types/root"; 
+import "./app.css"; 
+import { TooltipProvider } from "@/components/ui/tooltip"; 
+import { ThemeProvider } from "@/components/provider/theme-provider"; 
+import ToastProvider from "@/components/provider/ToastProvider"; 
+import { EdgeStoreProvider } from "@/lib/useEdgestore"; 
+import SocketProvider from "@/components/provider/SocketProvider"; 
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },

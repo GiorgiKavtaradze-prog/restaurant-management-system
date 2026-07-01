@@ -1,5 +1,6 @@
 {
   "name": "backend",
+  "author": "GiorgiKavtaradze-prog",
   "scripts": {
     "watch": "bun --watch src/server.ts",
     "start:server": "INNGEST_DEV=1 nodemon --exec bun run src/server.ts",
@@ -36,6 +37,7 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "helmet": "^8.1.0",
+    "inngest": "^4.11.0",
     "morgan": "^1.10.1",
     "socket.io": "^4.8.3",
     "stripe": "^22.0.0",
